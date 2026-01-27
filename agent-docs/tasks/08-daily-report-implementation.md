@@ -22,7 +22,7 @@ Create a daily report button that generates and sends a formatted Persian date s
 
 ## Checklist
 
-- [ ] Create daily report button
-- [ ] Implement Persian date formatting
-- [ ] Add report handler
-- [ ] Send formatted message
+- [x] Create daily report button
+- [x] Implement Persian date formatting
+- [x] Add report handler
+- [x] Send formatted message
