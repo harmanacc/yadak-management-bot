@@ -1,6 +1,6 @@
-import { getDueJobs, lockJob, deleteJob } from "../db/index.js";
-import { Job } from "../db/types.js";
-import { JobExecutor, JobPayload } from "./types.js";
+import { getDueJobs, lockJob, deleteJob } from "../db/index";
+import { Job } from "../db/types";
+import { JobExecutor, JobPayload } from "./types";
 
 const POLL_INTERVAL_MS = 30_000; // 30 seconds
 

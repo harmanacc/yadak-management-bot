@@ -7,7 +7,7 @@ import {
   CustomReminderPayload,
   DailyReportPayload,
   JobPayload,
-} from "./types.js";
+} from "./types";
 
 // Bot instance for sending messages
 let botInstance: Bot<Context> | null = null;

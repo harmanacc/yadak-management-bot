@@ -5,9 +5,9 @@ import {
   deleteReminder,
   deleteJobsByTypeAndPayload,
   createMessageLink,
-} from "../db/index.js";
-import { createJob } from "../db/index.js";
-import { JOB_TYPE } from "../scheduler/types.js";
+} from "../db/index";
+import { createJob } from "../db/index";
+import { JOB_TYPE } from "../scheduler/types";
 
 // Handle create reminder button
 export async function handleCreateReminder(ctx: BotContext): Promise<void> {

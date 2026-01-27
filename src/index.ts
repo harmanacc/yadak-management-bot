@@ -1,10 +1,7 @@
-import {
-  connect as dbConnect,
-  disconnect as dbDisconnect,
-} from "./db/index.js";
-import { startBot, stopBot, bot } from "./bot/index.js";
-import { startScheduler, stopScheduler } from "./scheduler/index.js";
-import { initJobExecutors } from "./scheduler/jobs.js";
+import { connect as dbConnect, disconnect as dbDisconnect } from "./db/index";
+import { startBot, stopBot, bot } from "./bot/index";
+import { startScheduler, stopScheduler } from "./scheduler/index";
+import { initJobExecutors } from "./scheduler/jobs";
 
 // Graceful shutdown handler
 function setupGracefulShutdown(): void {
