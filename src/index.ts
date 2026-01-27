@@ -2,6 +2,17 @@ import { connect as dbConnect, disconnect as dbDisconnect } from "./db/index";
 import { startBot, stopBot, bot } from "./bot/index";
 import { startScheduler, stopScheduler } from "./scheduler/index";
 import { initJobExecutors } from "./scheduler/jobs";
+import { BOT_TOKEN, BOT_ADMIN_TELEGRAM_ID } from "../config";
+
+// Debug: Log environment variables
+console.log(
+  "[Debug] BOT_TOKEN:",
+  BOT_TOKEN ? "LOADED (" + BOT_TOKEN.substring(0, 10) + "...)" : "NOT LOADED",
+);
+console.log(
+  "[Debug] BOT_ADMIN_TELEGRAM_ID:",
+  BOT_ADMIN_TELEGRAM_ID || "NOT LOADED",
+);
 
 // Graceful shutdown handler
 function setupGracefulShutdown(): void {

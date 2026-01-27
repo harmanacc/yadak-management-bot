@@ -30,6 +30,8 @@ function parseCallbackData(data: string): { action: string; value?: string } {
 
 // Basic command handlers
 export async function handleStart(ctx: BotContext) {
+  console.log("[Bot] Received /start command from user:", ctx.from?.id);
+
   const welcomeMessage = `
 سلام! 👋
 
@@ -171,4 +173,22 @@ export async function handleTextInput(ctx: BotContext) {
     await handleReminderText(ctx);
     return;
   }
+
+  // Handle commands that were sent as text instead of commands
+  if (text.startsWith("/")) {
+    const command = text.slice(1).split(" ")[0];
+    switch (command) {
+      case "start":
+        await handleStart(ctx);
+        return;
+      case "help":
+        await handleHelp(ctx);
+        return;
+    }
+  }
+
+  // Default response for text messages in private chat
+  await ctx.reply("پیام شما دریافت شد. لطفاً از دکمه‌های منو استفاده کنید.", {
+    reply_markup: getMainMenuKeyboard(),
+  });
 }

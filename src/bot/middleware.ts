@@ -13,8 +13,10 @@ export async function ensureUserMiddleware(
   next: () => Promise<void>,
 ) {
   const user = ctx.from;
+  console.log("[Middleware] ensureUserMiddleware - user:", user?.id);
 
   if (!user) {
+    console.log("[Middleware] No user, calling next()");
     return next();
   }
 
@@ -28,6 +30,7 @@ export async function ensureUserMiddleware(
     console.error("Failed to ensure user exists:", (result as any).error);
   }
 
+  console.log("[Middleware] User ensured, calling next()");
   return next();
 }
 
@@ -37,9 +40,11 @@ export async function groupAccessMiddleware(
   next: () => Promise<void>,
 ) {
   const chat = ctx.chat;
+  console.log("[Middleware] groupAccessMiddleware - chat type:", chat?.type);
 
   // Allow private chats
   if (chat?.type === "private") {
+    console.log("[Middleware] Private chat, allowing");
     return next();
   }
 
@@ -65,6 +70,7 @@ export async function groupAccessMiddleware(
     }
   }
 
+  console.log("[Middleware] Access granted, calling next()");
   return next();
 }
 
