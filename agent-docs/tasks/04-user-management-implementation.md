@@ -22,7 +22,7 @@ Create functions to track users in the database, ensuring users are created when
 
 ## Checklist
 
-- [ ] Create user database functions
-- [ ] Implement user creation logic
-- [ ] Add user lookup by telegram ID
-- [ ] Update middleware for user tracking
+- [x] Create user database functions
+- [x] Implement user creation logic
+- [x] Add user lookup by telegram ID
+- [x] Update middleware for user tracking

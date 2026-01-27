@@ -28,13 +28,13 @@ Create a dedicated db module that wraps Prisma client and provides typed functio
 
 ## Checklist
 
-- [ ] Create src/db/ directory
-- [ ] Create README.md for db folder
-- [ ] Initialize Prisma client wrapper
-- [ ] Implement ManagedGroup functions
-- [ ] Implement User functions
-- [ ] Implement OffRequest functions
-- [ ] Implement Reminder functions
-- [ ] Implement Job functions
-- [ ] Implement MessageLink functions
-- [ ] Add proper error handling
+- [x] Create src/db/ directory
+- [x] Create README.md for db folder
+- [x] Initialize Prisma client wrapper
+- [x] Implement ManagedGroup functions
+- [x] Implement User functions
+- [x] Implement OffRequest functions
+- [x] Implement Reminder functions
+- [x] Implement Job functions
+- [x] Implement MessageLink functions
+- [x] Add proper error handling

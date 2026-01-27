@@ -25,11 +25,11 @@ Create handlers for admin commands that work only in private chat: /groups, /all
 
 ## Checklist
 
-- [ ] Create admin handlers
-- [ ] Implement /groups command
-- [ ] Implement /allow command
-- [ ] Implement /reject command
-- [ ] Implement /remove command
-- [ ] Implement /discover command
-- [ ] Create group discovery flow
-- [ ] Add approval buttons
+- [x] Create admin handlers
+- [x] Implement /groups command
+- [x] Implement /allow command
+- [x] Implement /reject command
+- [x] Implement /remove command
+- [x] Implement /discover command
+- [x] Create group discovery flow
+- [x] Add approval buttons

@@ -26,9 +26,9 @@ Allow users to create reminders with specific date/time and description. Schedul
 
 ## Checklist
 
-- [ ] Create reminder UI
-- [ ] Implement input collection
-- [ ] Schedule jobs
-- [ ] Send reminder messages
-- [ ] Implement deletion
-- [ ] Clean up jobs
+- [x] Create reminder UI
+- [x] Implement input collection
+- [x] Schedule jobs
+- [x] Send reminder messages
+- [x] Implement deletion
+- [x] Clean up jobs

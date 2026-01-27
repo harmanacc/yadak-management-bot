@@ -24,9 +24,9 @@ Set up the main index.ts file that imports and initializes the database, bot, an
 
 ## Checklist
 
-- [ ] Create main index.ts
-- [ ] Import modules
-- [ ] Initialize database
-- [ ] Start bot
-- [ ] Start scheduler
-- [ ] Add shutdown handling
+- [x] Create main index.ts
+- [x] Import modules
+- [x] Initialize database
+- [x] Start bot
+- [x] Start scheduler
+- [x] Add shutdown handling

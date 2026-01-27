@@ -1,7 +1,12 @@
 import { Bot } from "grammy";
 import { BOT_TOKEN } from "../../config";
 import { BotContext } from "./types";
-import { handleStart, handleHelp, handleCallbackQuery } from "./handlers";
+import {
+  handleStart,
+  handleHelp,
+  handleCallbackQuery,
+  handleTextInput,
+} from "./handlers";
 import {
   ensureUserMiddleware,
   groupAccessMiddleware,

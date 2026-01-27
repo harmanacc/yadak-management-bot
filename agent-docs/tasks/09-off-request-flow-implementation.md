@@ -26,10 +26,10 @@ Create off request flow: collect dates and mention text, post request with appro
 
 ## Checklist
 
-- [ ] Create off request UI
-- [ ] Implement date collection
-- [ ] Add mention text input
-- [ ] Create approval message
-- [ ] Implement approval handler
-- [ ] Implement rejection handler
-- [ ] Schedule reminder jobs
+- [x] Create off request UI
+- [x] Implement date collection
+- [x] Add mention text input
+- [x] Create approval message
+- [x] Implement approval handler
+- [x] Implement rejection handler
+- [x] Schedule reminder jobs

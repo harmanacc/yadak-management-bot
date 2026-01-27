@@ -1,8 +1,32 @@
 import { Context, SessionFlavor } from "grammy";
 
+// Conversation step types
+export type ConversationStep =
+  | "off_request_start_date"
+  | "off_request_end_date"
+  | "off_request_mention"
+  | "reminder_date"
+  | "reminder_time"
+  | "reminder_description"
+  | null;
+
 // Bot session data
 export interface BotSession {
-  // Add session data as needed
+  // Conversation state for off request flow
+  offRequestStep?: ConversationStep;
+  offRequestData?: {
+    startDate?: string;
+    endDate?: string;
+    mentionText?: string;
+  };
+
+  // Conversation state for reminder flow
+  reminderStep?: ConversationStep;
+  reminderData?: {
+    date?: string;
+    time?: string;
+    description?: string;
+  };
 }
 
 // Extend Context with session

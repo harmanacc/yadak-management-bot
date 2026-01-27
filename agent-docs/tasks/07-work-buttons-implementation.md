@@ -24,9 +24,9 @@ Create inline buttons for start/finish work that send formatted messages includi
 
 ## Checklist
 
-- [ ] Create work button UI
-- [ ] Implement Start Work handler
-- [ ] Implement Finish Work handler
-- [ ] Add date/time formatting
-- [ ] Include location flag
-- [ ] Add message cleanup
+- [x] Create work button UI
+- [x] Implement Start Work handler
+- [x] Implement Finish Work handler
+- [x] Add date/time formatting
+- [x] Include location flag
+- [x] Add message cleanup

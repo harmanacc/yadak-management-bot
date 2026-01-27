@@ -29,6 +29,7 @@ model OffRequest {
   chatId       BigInt
   startDate    DateTime
   endDate      DateTime
+  mentionText  String?
   status       String   // pending | approved | rejected
   approverId   BigInt?
   requestMsgId BigInt?

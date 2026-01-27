@@ -27,10 +27,10 @@ Initialize the grammY bot with the token from environment variables, set up basi
 
 ## Checklist
 
-- [ ] Create src/bot/ directory
-- [ ] Create README.md for bot folder
-- [ ] Initialize grammY bot with token
-- [ ] Implement access control middleware
-- [ ] Set up message tracking
-- [ ] Create basic handlers
-- [ ] Add message cleanup functions
+- [x] Create src/bot/ directory
+- [x] Create README.md for bot folder
+- [x] Initialize grammY bot with token
+- [x] Implement access control middleware
+- [x] Set up message tracking
+- [x] Create basic handlers
+- [x] Add message cleanup functions

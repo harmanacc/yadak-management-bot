@@ -29,6 +29,7 @@ export interface CreateOffRequestData {
   chatId: bigint;
   startDate: Date;
   endDate: Date;
+  mentionText?: string;
   status?: string;
   requestMsgId?: bigint;
 }

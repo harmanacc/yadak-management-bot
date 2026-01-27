@@ -1,6 +1,32 @@
 import { BotContext } from "./types";
 import { getMainMenuKeyboard } from "./ui";
 import { handleDailyReport } from "./daily-report";
+import {
+  handleStartWork,
+  handleFinishWork,
+  handleWorkRemote,
+  handleWorkOffice,
+} from "./work-buttons";
+import {
+  handleRequestOff,
+  handleApproveOff,
+  handleRejectOff,
+  handleOffRequestText,
+} from "./off-request";
+import {
+  handleCreateReminder,
+  handleDeleteReminder,
+  handleReminderText,
+} from "./reminders";
+
+// Helper function to parse callback data
+function parseCallbackData(data: string): { action: string; value?: string } {
+  const parts = data.split(":");
+  return {
+    action: parts[0],
+    value: parts[1],
+  };
+}
 
 // Basic command handlers
 export async function handleStart(ctx: BotContext) {
@@ -67,20 +93,27 @@ export async function handleCallbackQuery(ctx: BotContext) {
   }
 
   // Route to specific handlers based on callback data
-  switch (data) {
+  const { action, value } = parseCallbackData(data);
+
+  switch (action) {
     case "start_work":
-      // Will be implemented in work-buttons module
-      await ctx.answerCallbackQuery("شروع کار");
+      await handleStartWork(ctx);
       break;
 
     case "finish_work":
-      // Will be implemented in work-buttons module
-      await ctx.answerCallbackQuery("پایان کار");
+      await handleFinishWork(ctx);
+      break;
+
+    case "work_remote":
+      await handleWorkRemote(ctx);
+      break;
+
+    case "work_office":
+      await handleWorkOffice(ctx);
       break;
 
     case "request_off":
-      // Will be implemented in off-request module
-      await ctx.answerCallbackQuery("درخواست مرخصی");
+      await handleRequestOff(ctx);
       break;
 
     case "daily_report":
@@ -88,12 +121,54 @@ export async function handleCallbackQuery(ctx: BotContext) {
       break;
 
     case "create_reminder":
-      // Will be implemented in reminders module
-      await ctx.answerCallbackQuery("یادآور جدید");
+      await handleCreateReminder(ctx);
+      break;
+
+    case "delete_reminder":
+      if (value) {
+        await handleDeleteReminder(ctx, parseInt(value));
+      }
+      break;
+
+    case "delete-reminder":
+      if (value) {
+        await handleDeleteReminder(ctx, parseInt(value));
+      }
+      break;
+
+    case "approve_off":
+      if (value) {
+        await handleApproveOff(ctx, parseInt(value));
+      }
+      break;
+
+    case "reject_off":
+      if (value) {
+        await handleRejectOff(ctx, parseInt(value));
+      }
       break;
 
     default:
       await ctx.answerCallbackQuery("دستور نامعتبر");
       break;
+  }
+}
+
+// Handle text input for conversation flows
+export async function handleTextInput(ctx: BotContext) {
+  const text = ctx.message?.text;
+
+  if (!text) return;
+
+  // Check if in off request conversation
+  if (ctx.session?.offRequestStep) {
+    await handleOffRequestText(ctx);
+    return;
+  }
+
+  // Check if in reminder conversation
+  if (ctx.session?.reminderStep) {
+    await handleReminderText(ctx);
+    return;
   }
 }

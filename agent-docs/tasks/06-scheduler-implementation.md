@@ -27,11 +27,11 @@ Create a scheduler that polls the Job table for due jobs, locks them before exec
 
 ## Checklist
 
-- [ ] Create scheduler directory
-- [ ] Implement polling loop
-- [ ] Add job fetching
-- [ ] Implement job locking
-- [ ] Create job execution
-- [ ] Add job deletion
-- [ ] Handle failures
-- [ ] Ensure restart safety
+- [x] Create scheduler directory
+- [x] Implement polling loop
+- [x] Add job fetching
+- [x] Implement job locking
+- [x] Create job execution
+- [x] Add job deletion
+- [x] Handle failures
+- [x] Ensure restart safety
