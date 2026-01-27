@@ -45,6 +45,9 @@ bot.command("discover", adminOnlyMiddleware, handleDiscoverCommand);
 // Callback query handler
 bot.on("callback_query:data", handleCallbackQuery);
 
+// Text message handler for conversation flows
+bot.on("message:text", handleTextInput);
+
 // Error handling
 bot.catch((err) => {
   console.error("Bot error:", err);
