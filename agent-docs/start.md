@@ -309,3 +309,9 @@ Two jobs are scheduled:
 # End of Document
 
 always read the `prisma/schema.prisma` file for the database schema .
+
+# very important note
+
+DO NOT THINK TOO MUCH .
+START DOING THE TASKS .
+IF YOU NEED HELP , ASK ME .
