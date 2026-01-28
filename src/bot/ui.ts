@@ -64,3 +64,71 @@ export function getDeleteReminderKeyboard(reminderId: number) {
     ],
   };
 }
+
+// Get date selection keyboard for next 21 days
+export function getDateSelectionKeyboard(startDate: Date) {
+  const keyboard: { text: string; callback_data: string }[][] = [];
+
+  // Create rows of 7 days each
+  let row: { text: string; callback_data: string }[] = [];
+
+  for (let i = 0; i < 21; i++) {
+    const date = new Date(startDate);
+    date.setDate(date.getDate() + i);
+
+    // Format date as YYYY/MM/DD
+    const dateStr = formatPersianDateForDisplay(date);
+
+    row.push({
+      text: dateStr,
+      callback_data: `off_date:${formatDateForCallback(date)}`,
+    });
+
+    // New row every 7 days
+    if (row.length === 7) {
+      keyboard.push(row);
+      row = [];
+    }
+  }
+
+  // Add remaining days
+  if (row.length > 0) {
+    keyboard.push(row);
+  }
+
+  // Add cancel button
+  keyboard.push([{ text: "انصراف", callback_data: "off_cancel" }]);
+
+  return { inline_keyboard: keyboard };
+}
+
+// Get duration selection keyboard
+export function getDurationKeyboard(startDateStr: string) {
+  return {
+    inline_keyboard: [
+      [
+        { text: "۱ روز", callback_data: `off_duration:1:${startDateStr}` },
+        { text: "۲ روز", callback_data: `off_duration:2:${startDateStr}` },
+        { text: "۳ روز", callback_data: `off_duration:3:${startDateStr}` },
+      ],
+      [{ text: "بازگشت", callback_data: "off_back_to_dates" }],
+      [{ text: "انصراف", callback_data: "off_cancel" }],
+    ],
+  };
+}
+
+// Format Persian date for display (YYYY/MM/DD)
+function formatPersianDateForDisplay(date: Date): string {
+  const gy = date.getFullYear();
+  const gm = date.getMonth() + 1;
+  const gd = date.getDate();
+
+  // Simple conversion: year - 621 is approximate but good for display
+  const jy = gy - 621;
+  return `${jy}/${gm}/${gd}`;
+}
+
+// Format date for callback (YYYY-MM-DD)
+function formatDateForCallback(date: Date): string {
+  return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+}

@@ -1,5 +1,9 @@
 import { BotContext } from "./types";
-import { getOffRequestApprovalKeyboard } from "./ui";
+import {
+  getOffRequestApprovalKeyboard,
+  getDateSelectionKeyboard,
+  getDurationKeyboard,
+} from "./ui";
 import {
   createOffRequest,
   updateOffRequestStatus,
@@ -8,31 +12,126 @@ import {
 import { createJob } from "../db/index";
 import { JOB_TYPE } from "../scheduler/types";
 
-// Conversation states
-export interface OffRequestState {
-  step: "start_date" | "end_date" | "mention_text" | "confirm";
-  data: {
-    startDate?: Date;
-    endDate?: Date;
-    mentionText?: string;
-  };
-}
-
-// Handle request off button
+// Handle request off button - shows date selection
 export async function handleRequestOff(ctx: BotContext): Promise<void> {
   await ctx.answerCallbackQuery();
 
   const message = `
 درخواست مرخصی 📅
 
-لطفاً تاریخ شروع مرخصی را به صورت (سال/ماه/روز) وارد کنید:
-مثال: 1403/05/15
+لطفاً تاریخ شروع مرخصی را انتخاب کنید:
   `;
 
-  // Initialize session state if not exists
+  // Initialize session state
   ctx.session = ctx.session || {};
+  ctx.session.offRequestStep = "select_date";
+  ctx.session.offRequestData = {};
 
-  await ctx.reply(message);
+  // Show date selection for next 21 days
+  const startDate = new Date();
+  await ctx.reply(message, {
+    reply_markup: getDateSelectionKeyboard(startDate),
+  });
+}
+
+// Handle date selection for off request
+export async function handleOffDateSelection(
+  ctx: BotContext,
+  dateStr: string,
+): Promise<void> {
+  await ctx.answerCallbackQuery();
+
+  // Parse the selected date
+  const parts = dateStr.split("-");
+  if (parts.length !== 3) {
+    await ctx.reply("خطا در پردازش تاریخ");
+    return;
+  }
+
+  const selectedDate = new Date(
+    parseInt(parts[0]),
+    parseInt(parts[1]) - 1,
+    parseInt(parts[2]),
+  );
+
+  // Store start date in session
+  ctx.session = ctx.session || {};
+  ctx.session.offRequestData = ctx.session.offRequestData || {};
+  ctx.session.offRequestData.startDate = dateStr;
+  ctx.session.offRequestStep = "select_duration";
+
+  // Format date for display
+  const displayDate = formatPersianDate(selectedDate);
+
+  // Show duration selection
+  await ctx.reply(
+    `✅ تاریخ شروع: ${displayDate}\n\nلطفاً مدت مرخصی را انتخاب کنید:`,
+    {
+      reply_markup: getDurationKeyboard(dateStr),
+    },
+  );
+}
+
+// Handle duration selection
+export async function handleOffDurationSelection(
+  ctx: BotContext,
+  duration: number,
+  startDateStr: string,
+): Promise<void> {
+  await ctx.answerCallbackQuery();
+
+  // Parse start date
+  const parts = startDateStr.split("-");
+  const startDate = new Date(
+    parseInt(parts[0]),
+    parseInt(parts[1]) - 1,
+    parseInt(parts[2]),
+  );
+
+  // Calculate end date
+  const endDate = new Date(startDate);
+  endDate.setDate(endDate.getDate() + duration);
+
+  // Store in session
+  ctx.session = ctx.session || {};
+  ctx.session.offRequestData = ctx.session.offRequestData || {};
+  ctx.session.offRequestData.endDate = `${endDate.getFullYear()}-${endDate.getMonth() + 1}-${endDate.getDate()}`;
+  ctx.session.offRequestStep = "enter_mention";
+
+  // Show confirmation and ask for mention text
+  const startDisplay = formatPersianDate(startDate);
+  const endDisplay = formatPersianDate(endDate);
+
+  await ctx.reply(
+    `✅ مرخصی تنظیم شد:\nاز ${startDisplay} تا ${endDisplay} (${duration} روز)\n\nلطفاً توضیحات مرخصی را وارد کنید (اختیاری):`,
+  );
+}
+
+// Handle off request cancel
+export async function handleOffCancel(ctx: BotContext): Promise<void> {
+  await ctx.answerCallbackQuery("درخواست لغو شد");
+
+  // Reset session
+  ctx.session = ctx.session || {};
+  ctx.session.offRequestStep = null;
+  ctx.session.offRequestData = undefined;
+
+  await ctx.reply("درخواست مرخصی لغو شد.");
+}
+
+// Handle back to date selection
+export async function handleOffBackToDates(ctx: BotContext): Promise<void> {
+  await ctx.answerCallbackQuery();
+
+  ctx.session = ctx.session || {};
+  ctx.session.offRequestStep = "select_date";
+  ctx.session.offRequestData = {};
+
+  const message = "لطفاً تاریخ شروع مرخصی را انتخاب کنید:";
+  const startDate = new Date();
+  await ctx.reply(message, {
+    reply_markup: getDateSelectionKeyboard(startDate),
+  });
 }
 
 // Handle off request approval
@@ -170,28 +269,63 @@ export async function createOffRequestWithApproval(
 
 // Helper function to format Persian date
 function formatPersianDate(date: Date): string {
-  const persianYear = date.getFullYear() + 621;
-  const persianMonth = date.getMonth() + 1;
-  const persianDay = date.getDate();
-  return `${persianYear}/${persianMonth}/${persianDay}`;
-}
+  const gy = date.getFullYear();
+  const gm = date.getMonth() + 1;
+  const gd = date.getDate();
 
-// Parse Persian date string to Date object
-export function parsePersianDate(dateStr: string): Date | null {
-  const parts = dateStr.split("/");
-  if (parts.length !== 3) {
-    return null;
+  // Jalali date conversion
+  const gdm = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+
+  let sum = gdm[gm - 1] + gd;
+  if (gm > 2 && ((gy % 4 === 0 && gy % 100 !== 0) || gy % 400 === 0)) {
+    sum++;
   }
 
-  const year = parseInt(parts[0]);
-  const month = parseInt(parts[1]) - 1; // JavaScript months are 0-indexed
-  const day = parseInt(parts[2]);
+  const d_1 =
+    365 * (gy - 1) +
+    Math.floor((gy - 1) / 4) -
+    Math.floor((gy - 1) / 100) +
+    Math.floor((gy - 1) / 400);
+  const d_2 = sum + d_1;
 
-  // Convert from Persian to Gregorian
-  const gregorianYear = year - 621;
-  const date = new Date(gregorianYear, month, day);
+  let j_1 = Math.floor(d_2 / 146097);
+  let d_3 = Math.floor((d_2 % 146097) / 36524.25);
+  let j_2 = 0;
+  if (d_3 !== 0) {
+    j_2 = Math.floor(d_3 / 365.25);
+  }
 
-  return date;
+  let j_3 = Math.floor((d_2 - 146097 * j_1 - 36524.25 * d_3) / 365.25);
+  let jy = 365 * j_3 + Math.floor(j_3 / 4);
+
+  let j_4 = 0;
+  if (d_3 === 0 && j_3 > 0) {
+    j_4 = -1;
+  }
+
+  let jm = jy + j_4;
+  if (jm < 0) {
+    jm = 0;
+  }
+
+  let jd = 0;
+  if (jm > 0) {
+    jd =
+      gdm[Math.floor((jm + 0.5) / 30.6)] +
+      Math.floor(((jm + 0.5) % 30.6) / 30.6);
+  }
+
+  let jd_1 = d_2 - (jy + jd);
+
+  if (jd_1 === 0 && ((gy % 4 === 0 && gy % 100 !== 0) || gy % 400 === 0)) {
+    jd_1 = 1;
+  }
+
+  const jy_final = j_1 + j_2 + j_3;
+  let jm_final = Math.floor((jd_1 + 0.5) / 30.6) + 1;
+  let jd_final = Math.floor((jd_1 + 0.5) % 30.6) + 1;
+
+  return `${jy_final}/${jm_final}/${jd_final}`;
 }
 
 // Handle text input for off request flow
@@ -206,66 +340,35 @@ export async function handleOffRequestText(ctx: BotContext): Promise<void> {
   const step = ctx.session.offRequestStep;
   const data = ctx.session.offRequestData;
 
-  switch (step) {
-    case "off_request_start_date":
-      // Validate and store start date
-      const startDate = parsePersianDate(text);
-      if (!startDate || startDate < new Date()) {
-        await ctx.reply(
-          "❌ تاریخ نامعتبر است. لطفاً تاریخ معتبر وارد کنید (سال/ماه/روز):",
-        );
-        return;
-      }
-      data.startDate = text;
+  // Handle the new button-based flow's mention text step
+  if (step === "enter_mention") {
+    // Store mention text and create request
+    data.mentionText = text;
 
-      // Ask for end date
-      await ctx.reply(`✅ تاریخ شروع: ${text}
+    // Parse stored dates
+    const startParts = data.startDate?.split("-") || [];
+    const endParts = data.endDate?.split("-") || [];
 
-لطفاً تاریخ پایان مرخصی را وارد کنید (سال/ماه/روز):`);
-      ctx.session.offRequestStep = "off_request_end_date";
-      break;
-
-    case "off_request_end_date":
-      // Validate and store end date
-      const endDate = parsePersianDate(text);
-      if (!endDate) {
-        await ctx.reply("❌ تاریخ نامعتبر است. لطفاً تاریخ معتبر وارد کنید:");
-        return;
-      }
-      if (data.startDate) {
-        const start = parsePersianDate(data.startDate);
-        if (endDate < start!) {
-          await ctx.reply("❌ تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد:");
-          return;
-        }
-      }
-      data.endDate = text;
-
-      // Ask for mention text
-      await ctx.reply(`✅ تاریخ پایان: ${text}
-
-لطفاً توضیحات مرخصی را وارد کنید (اختیاری):`);
-      ctx.session.offRequestStep = "off_request_mention";
-      break;
-
-    case "off_request_mention":
-      // Store mention text and create request
-      data.mentionText = text;
-
-      // Create the off request
-      const start = parsePersianDate(data.startDate!);
-      const end = parsePersianDate(data.endDate!);
-
-      await createOffRequestWithApproval(
-        ctx,
-        start!,
-        end!,
-        data.mentionText || "",
+    if (startParts.length === 3 && endParts.length === 3) {
+      const startDate = new Date(
+        parseInt(startParts[0]),
+        parseInt(startParts[1]) - 1,
+        parseInt(startParts[2]),
+      );
+      const endDate = new Date(
+        parseInt(endParts[0]),
+        parseInt(endParts[1]) - 1,
+        parseInt(endParts[2]),
       );
 
-      // Reset session
-      ctx.session.offRequestStep = null;
-      ctx.session.offRequestData = undefined;
-      break;
+      await createOffRequestWithApproval(ctx, startDate, endDate, text);
+    } else {
+      await ctx.reply("خطا در پردازش تاریخ‌ها");
+    }
+
+    // Reset session
+    ctx.session.offRequestStep = null;
+    ctx.session.offRequestData = undefined;
+    return;
   }
 }

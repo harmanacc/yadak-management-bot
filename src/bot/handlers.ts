@@ -11,6 +11,10 @@ import {
   handleRequestOff,
   handleApproveOff,
   handleRejectOff,
+  handleOffDateSelection,
+  handleOffDurationSelection,
+  handleOffCancel,
+  handleOffBackToDates,
   handleOffRequestText,
 } from "./off-request";
 import {
@@ -35,7 +39,7 @@ export async function handleStart(ctx: BotContext) {
   const welcomeMessage = `
 سلام! 👋
 
-من ربات دستیار کاری هستم. می‌تونم بهتون کمک کنم:
+من ربات دستیار کاری یدک دات کام هستم. می‌تونم بهتون کمک کنم:
 • شروع و پایان کار رو اعلام کنید
 • درخواست مرخصی بدهید
 • یادآورهای روزانه تنظیم کنید
@@ -51,32 +55,61 @@ export async function handleStart(ctx: BotContext) {
 
 export async function handleHelp(ctx: BotContext) {
   const helpMessage = `
-راهنمای استفاده از ربات:
+🎯 *راهنمای ربات دستیار کار*
 
-📋 دستورات اصلی:
+━━━━━━━━━━━━━━━━━━━━
+
+📋 *دستورات اصلی:*
 • /start - نمایش منوی اصلی
 • /help - نمایش این راهنما
 
-🎯 قابلیت‌ها:
-• اعلام شروع و پایان کار با جزئیات زمان و مکان
-• درخواست مرخصی با تاییدیه
-• یادآورهای شخصی‌سازی شده
-• گزارش روزانه خودکار
+━━━━━━━━━━━━━━━━━━━━
 
-⚙️ تنظیمات مدیریتی (فقط برای ادمین):
+💼 *امکانات کاری:*
+
+🟢 *شروع کار*
+از دکمه «شروع به کار» استفاده کنید و محل کار (دورکاری/حضوری) را انتخاب کنید.
+
+🔴 *پایان کار*
+از دکمه «پایان کار» استفاده کنید و محل کار را مشخص کنید.
+
+📊 *گزارش روزانه*
+از دکمه «گزارش روزانه» برای دریافت گزارش امروز استفاده کنید.
+
+━━━━━━━━━━━━━━━━━━━━
+
+🏖️ *درخواست مرخصی:*
+از دکمه «درخواست مرخصی» استفاده کنید:
+• تاریخ شروع و پایان را وارد کنید
+• توضیحات (اختیاری)
+• منتظر تایید ادمین باشید
+
+⏰ *یادآور:*
+از دکمه «ایجاد یادآور» استفاده کنید:
+• تاریخ و ساعت را مشخص کنید
+• توضیحات یادآور را بنویسید
+• یادآور ۲ ساعت قبل و در زمان مشخص ارسال می‌شود
+
+━━━━━━━━━━━━━━━━━━━━
+
+⚙️ *تنظیمات مدیریتی (فقط ادمین):*
 • /groups - لیست گروه‌ها
 • /allow <id> - تایید گروه
 • /reject <id> - رد گروه
 • /remove <id> - حذف گروه
 • /discover - کشف گروه جدید
 
-💡 نکات:
+━━━━━━━━━━━━━━━━━━━━
+
+💡 *نکات:*
 • تمام پیام‌های ربات به صورت خودکار پاک می‌شوند
 • از دکمه‌های شیشه‌ای استفاده کنید
 • یادآورها به وقت تهران تنظیم می‌شوند
   `;
 
-  await ctx.reply(helpMessage);
+  await ctx.reply(helpMessage, {
+    parse_mode: "Markdown",
+  });
 }
 
 // Callback query handler
@@ -85,6 +118,18 @@ export async function handleCallbackQuery(ctx: BotContext) {
 
   if (!data) {
     return;
+  }
+
+  // Delete the message with the button (welcome message or location selection)
+  if (ctx.callbackQuery?.message?.message_id && ctx.chat?.id) {
+    try {
+      await ctx.api.deleteMessage(
+        ctx.chat.id,
+        ctx.callbackQuery.message.message_id,
+      );
+    } catch (error) {
+      // Ignore if message already deleted
+    }
   }
 
   // Remove the inline keyboard to prevent multiple clicks
@@ -150,6 +195,30 @@ export async function handleCallbackQuery(ctx: BotContext) {
       }
       break;
 
+    // Off request date selection
+    case "off_date":
+      if (value) {
+        await handleOffDateSelection(ctx, value);
+      }
+      break;
+
+    case "off_duration":
+      if (value) {
+        const parts = value.split(":");
+        if (parts.length === 2) {
+          await handleOffDurationSelection(ctx, parseInt(parts[0]), parts[1]);
+        }
+      }
+      break;
+
+    case "off_cancel":
+      await handleOffCancel(ctx);
+      break;
+
+    case "off_back_to_dates":
+      await handleOffBackToDates(ctx);
+      break;
+
     default:
       await ctx.answerCallbackQuery("دستور نامعتبر");
       break;
@@ -187,8 +256,6 @@ export async function handleTextInput(ctx: BotContext) {
     }
   }
 
-  // Default response for text messages in private chat
-  await ctx.reply("پیام شما دریافت شد. لطفاً از دکمه‌های منو استفاده کنید.", {
-    reply_markup: getMainMenuKeyboard(),
-  });
+  // Ignore all other text messages (no response for random texts)
+  return;
 }

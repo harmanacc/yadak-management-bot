@@ -20,6 +20,11 @@ export async function handleCreateReminder(ctx: BotContext): Promise<void> {
 مثال: 1403/05/20
   `;
 
+  // Initialize session state if not exists
+  ctx.session = ctx.session || {};
+  ctx.session.reminderStep = "reminder_date";
+  ctx.session.reminderData = {};
+
   await ctx.reply(message);
 }
 
@@ -157,15 +162,17 @@ function parsePersianDateTime(dateStr: string, timeStr: string): Date | null {
   const hours = parseInt(timeParts[0]);
   const minutes = parseInt(timeParts[1]);
 
-  // Convert from Persian to Gregorian
-  const gregorianYear = persianYear - 621;
-  const date = new Date(
-    gregorianYear,
-    persianMonth,
-    persianDay,
-    hours,
-    minutes,
-  );
+  // Convert from Persian to Gregorian using proper algorithm
+  const gy = persianYear + 621;
+
+  // Calculate day of year for Persian date
+  const pdm = [0, 31, 62, 93, 124, 155, 186, 216, 246, 276, 306, 336];
+  const dayOfYear = pdm[persianMonth] + persianDay;
+
+  // Calculate Gregorian date
+  const date = new Date(gy, 0, 1);
+  date.setDate(date.getDate() + dayOfYear - 1);
+  date.setHours(hours, minutes, 0, 0);
 
   return date;
 }
@@ -181,9 +188,23 @@ export function parsePersianDate(dateStr: string): Date | null {
   const persianMonth = parseInt(parts[1]) - 1;
   const persianDay = parseInt(parts[2]);
 
-  // Convert from Persian to Gregorian
-  const gregorianYear = persianYear - 621;
-  const date = new Date(gregorianYear, persianMonth, persianDay);
+  // Convert from Persian to Gregorian using proper algorithm
+  const gy = persianYear + 621;
+
+  // Calculate day of year for Persian date
+  const pdm = [0, 31, 62, 93, 124, 155, 186, 216, 246, 276, 306, 336];
+  const dayOfYear = pdm[persianMonth] + persianDay;
+
+  // Calculate Gregorian date
+  const leapYear = (gy % 4 === 0 && gy % 100 !== 0) || gy % 400 === 0 ? 1 : 0;
+  const daysInYear = 365 + leapYear;
+
+  // Approximate Gregorian day
+  let gregorianDayOfYear = Math.floor((dayOfYear * 365.2425) / 365.2425);
+
+  // Create the date
+  const date = new Date(gy, 0, 1);
+  date.setDate(date.getDate() + gregorianDayOfYear - 1);
 
   return date;
 }

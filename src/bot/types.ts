@@ -2,12 +2,12 @@ import { Context, SessionFlavor } from "grammy";
 
 // Conversation step types
 export type ConversationStep =
-  | "off_request_start_date"
-  | "off_request_end_date"
-  | "off_request_mention"
   | "reminder_date"
   | "reminder_time"
   | "reminder_description"
+  | "select_date"
+  | "select_duration"
+  | "enter_mention"
   | null;
 
 // Bot session data
@@ -27,6 +27,9 @@ export interface BotSession {
     time?: string;
     description?: string;
   };
+
+  // Message tracking for deletion
+  lastLocationMessageId?: number;
 }
 
 // Extend Context with session
